@@ -1,11 +1,11 @@
-import { userEvent, page } from "@vitest/browser/context";
-import { expect, it, vi, describe } from "vitest";
-import { render } from "vitest-browser-svelte";
-import { tick, type Component } from "svelte";
-import { getTestKbd, sleep } from "../utils.js";
-import DialogTest, { type DialogTestProps } from "./dialog-test.svelte";
+import {userEvent, page} from "@vitest/browser/context";
+import {expect, it, vi, describe} from "vitest";
+import {render} from "vitest-browser-svelte";
+import {tick, type Component} from "svelte";
+import {getTestKbd, sleep} from "../utils.js";
+import DialogTest, {type DialogTestProps} from "./dialog-test.svelte";
 import DialogNestedTest from "./dialog-nested-test.svelte";
-import { expectExists, expectNotExists, setupBrowserUserEvents } from "../browser-utils";
+import {expectExists, expectNotExists, setupBrowserUserEvents} from "../browser-utils";
 import DialogForceMountTest from "./dialog-force-mount-test.svelte";
 
 const kbd = getTestKbd();
@@ -94,6 +94,15 @@ describe("Focus Management", () => {
 			expect(t.trigger).toHaveFocus();
 		}
 	);
+
+	it("should focus the element that triggered its opening when the dialog is closed", async () => {
+		const t = await setup({}, DialogForceMountTest);
+		const toggle = t.getByTestId("toggle");
+		await t.user.click(toggle);
+		await expectExists(t.getByTestId("content"));
+		await t.user.keyboard(kbd.ESCAPE);
+		expect(toggle).toHaveFocus();
+	});
 
 	it("should respect `onOpenAutoFocus` prop", async () => {
 		const t = await open({
